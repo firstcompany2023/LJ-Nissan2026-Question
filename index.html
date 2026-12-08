@@ -21,7 +21,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <script src="./assets/js/tailwindcss.js"></script>
     <link rel="stylesheet" href="./assets/css/main.css" />
-    <!-- <version>2026111300000007</version> -->
+    <!-- <version>2026111300000008</version> -->
 
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -883,7 +883,7 @@
     <section id="tvc-section" class="w-full relative">
         <div id="tvc-info" class="tvc-info">
             <div class="video-container">
-                <video id="tvc-video" class="absolute top-0 left-0 w-full h-full object-cover z-[1]" autoplay muted
+                <video id="tvc-video" class="absolute top-0 left-0 w-full h-full object-cover z-[1]" muted
                     playsinline preload="auto">
                     <source src="./assets/video/1208_Nissan_QASHQAI_揭曉篇_10S_S.mp4" type="video/mp4">
                 </video>
@@ -1062,6 +1062,12 @@
            ========================================================================== */
         document.addEventListener('DOMContentLoaded', () => {
             const overlay = document.getElementById('loading');
+            let isLoadingFinished = !overlay;
+
+            // 取得 TVC 影片參照，供 Loading 結束時呼叫
+            const tvcVideo = document.getElementById('tvc-video');
+            let startTvcVideo = null;
+
             if (overlay) {
                 let isFinished = false;
                 const hideLoading = () => {
@@ -1071,6 +1077,8 @@
                     overlay.style.opacity = '0';
                     setTimeout(() => {
                         if (overlay.parentNode) overlay.remove();
+                        isLoadingFinished = true;
+                        if (startTvcVideo) startTvcVideo();
                     }, 600);
                 };
 
@@ -1095,7 +1103,7 @@
                                 video.src = video.dataset.src;
                                 video.load();
                             }
-                            if (document.visibilityState === 'visible' && !video.ended && !video.dataset.playedOnce) video.play().catch(() => { });
+                            if (isLoadingFinished && document.visibilityState === 'visible' && !video.ended && !video.dataset.playedOnce) video.play().catch(() => { });
                         } else {
                             if (!video.paused) video.pause();
                         }
@@ -1110,7 +1118,7 @@
                             if (!video.paused) video.pause();
                         } else {
                             const rect = video.getBoundingClientRect();
-                            if (rect.top < window.innerHeight && rect.bottom > 0 && !video.ended && !video.dataset.playedOnce) {
+                            if (isLoadingFinished && rect.top < window.innerHeight && rect.bottom > 0 && !video.ended && !video.dataset.playedOnce) {
                                 video.play().catch(() => { });
                             }
                         }
@@ -1140,6 +1148,7 @@
             }
 
             const evaluateVideosVisibility = debounce(() => {
+                if (!isLoadingFinished) return;
                 allVideos.forEach(video => {
                     try {
                         const shouldBePlaying = isElementVisibleInViewport(video, 0.25) && document.visibilityState === 'visible' && !video.ended && !video.dataset.playedOnce;
@@ -1166,12 +1175,11 @@
             // initial evaluation after small delay to allow layout to settle
             setTimeout(evaluateVideosVisibility, 120);
 
-            // TVC 影片播放與結束控制（結束後停在第一幀，不重播）
-            const tvcVideo = document.getElementById('tvc-video');
-
+            // TVC 影片播放與結束控制（結束後停在 00:07，不重播）
             if (tvcVideo) {
 
                 const tryPlayVideo = () => {
+                    if (!isLoadingFinished) return;
                     if (tvcVideo.dataset.playedOnce === 'true') return;
                     if (tvcVideo.paused && !tvcVideo.ended) {
                         tvcVideo.play().catch((err) => {
@@ -1180,11 +1188,15 @@
                     }
                 };
 
-                if (tvcVideo.readyState >= 2) {
-                    tryPlayVideo();
-                } else {
-                    tvcVideo.addEventListener('canplay', tryPlayVideo, { once: true });
-                    tvcVideo.addEventListener('loadedmetadata', tryPlayVideo, { once: true });
+                startTvcVideo = tryPlayVideo;
+
+                if (isLoadingFinished) {
+                    if (tvcVideo.readyState >= 2) {
+                        tryPlayVideo();
+                    } else {
+                        tvcVideo.addEventListener('canplay', tryPlayVideo, { once: true });
+                        tvcVideo.addEventListener('loadedmetadata', tryPlayVideo, { once: true });
+                    }
                 }
 
                 const onFirstInteraction = () => {
@@ -1198,7 +1210,9 @@
                 const unmuteOnFirstInteraction = () => {
                     if (tvcVideo.dataset.playedOnce === 'true') return;
                     tvcVideo.muted = false;
-                    tvcVideo.play().catch(() => { });
+                    if (isLoadingFinished) {
+                        tvcVideo.play().catch(() => { });
+                    }
                 };
 
                 ['pointerdown', 'touchend', 'keydown'].forEach(evt =>
