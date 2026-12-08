@@ -1095,7 +1095,7 @@
                                 video.src = video.dataset.src;
                                 video.load();
                             }
-                            if (document.visibilityState === 'visible' && !video.ended) video.play().catch(() => { });
+                            if (document.visibilityState === 'visible' && !video.ended && !video.dataset.playedOnce) video.play().catch(() => { });
                         } else {
                             if (!video.paused) video.pause();
                         }
@@ -1110,7 +1110,7 @@
                             if (!video.paused) video.pause();
                         } else {
                             const rect = video.getBoundingClientRect();
-                            if (rect.top < window.innerHeight && rect.bottom > 0 && !video.ended) {
+                            if (rect.top < window.innerHeight && rect.bottom > 0 && !video.ended && !video.dataset.playedOnce) {
                                 video.play().catch(() => { });
                             }
                         }
@@ -1142,7 +1142,7 @@
             const evaluateVideosVisibility = debounce(() => {
                 allVideos.forEach(video => {
                     try {
-                        const shouldBePlaying = isElementVisibleInViewport(video, 0.25) && document.visibilityState === 'visible' && !video.ended;
+                        const shouldBePlaying = isElementVisibleInViewport(video, 0.25) && document.visibilityState === 'visible' && !video.ended && !video.dataset.playedOnce;
                         if (shouldBePlaying) {
                             // lazy-load src if needed (keep parity with IntersectionObserver behavior)
                             if (video.dataset.src && !video.src) {
@@ -1166,12 +1166,13 @@
             // initial evaluation after small delay to allow layout to settle
             setTimeout(evaluateVideosVisibility, 120);
 
-            // TVC 影片播放與結束控制（停在最後一幀）
+            // TVC 影片播放與結束控制（結束後停在第一幀，不重播）
             const tvcVideo = document.getElementById('tvc-video');
 
             if (tvcVideo) {
 
                 const tryPlayVideo = () => {
+                    if (tvcVideo.dataset.playedOnce === 'true') return;
                     if (tvcVideo.paused && !tvcVideo.ended) {
                         tvcVideo.play().catch((err) => {
                             console.warn('Autoplay prevented or waiting for interaction:', err);
@@ -1195,6 +1196,7 @@
                 window.addEventListener('touchstart', onFirstInteraction, { once: true });
 
                 const unmuteOnFirstInteraction = () => {
+                    if (tvcVideo.dataset.playedOnce === 'true') return;
                     tvcVideo.muted = false;
                     tvcVideo.play().catch(() => { });
                 };
@@ -1204,7 +1206,9 @@
                 );
 
                 tvcVideo.addEventListener('ended', () => {
+                    tvcVideo.dataset.playedOnce = 'true';
                     tvcVideo.pause();
+                    tvcVideo.currentTime = 7;
 
                     const isDesktop = window.innerWidth > 1440;
                     const contactSection = document.getElementById('contact-section');
