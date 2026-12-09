@@ -21,7 +21,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <script src="./assets/js/tailwindcss.js"></script>
     <link rel="stylesheet" href="./assets/css/main.css" />
-    <!-- <version>2026111300000008</version> -->
+    <!-- <version>2026111300000009</version> -->
 
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
@@ -410,76 +410,55 @@
             color: var(--c-primary-dark);
         }
 
-        /* ---- 右側浮動按鈕（預約試乘 / 規格配備表） ---- */
-        .side-btn {
-            position: fixed;
-            right: 0;
-            top: 75%;
-            z-index: 90;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 10px;
-            opacity: 0;
-            pointer-events: none;
-            transition:
-                opacity 0.4s,
-                transform 0.4s;
-        }
-
-        .side-btn.show {
-            opacity: 1;
-            transform: none;
-            pointer-events: auto;
-        }
-
-        /* 行動裝置 (<= 1199px) 預設直接顯示 */
-        @media (max-width: 1199px) {
-            .side-btn {
-                opacity: 1;
-                pointer-events: auto;
-            }
-        }
-
-            .side-btn a {
+        /* ---- 標題區塊（標題 + 規格配備表按鈕） ---- */
+        .contact-head {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 18px 10px 18px;
-            color: #eeebe6;
-            font-size: 16px;
-            line-height: 1.2;
-            letter-spacing: 0.12em;
-            white-space: nowrap;
-            text-decoration: none;
-            border-radius: 10px 0 0 10px;
-            background: linear-gradient(96.42deg, #091D19 0%, #0A241E 50%, #091D19 100%);
-            border-bottom: 2px solid #25514E;
-            -webkit-backdrop-filter: blur(4px);
-            backdrop-filter: blur(4px);
-            transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease;
-            }
+            justify-content: space-between;
+            gap: 24px;
+            text-align: left;
+        }
 
-            .side-btn a:hover {
-            box-shadow: 0 0 14px 0 #ffffff66;
-            }
+        .contact-head-text {
+            min-width: 0;
+        }
 
-            .side-btn a img {
-            width: 30px;
-            height: 30px;
+        .spec-btn {
+flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 13px 25px;
+    color: #EEEBE6;
+    font-size: 16px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    text-decoration: none;
+    border-radius: 6px;
+    background: linear-gradient(96.42deg, #091D19 0%, #0A241E 50%, #091D19 100%);
+    border-bottom: 2px solid #25514E;
+    transition: box-shadow 0.3s ease, filter 0.3s ease;
+    max-width: 250px;
+        }
+
+        .spec-btn:hover {
+            filter: brightness(1.25);
+            box-shadow: 0 4px 14px rgba(9, 29, 25, 0.25);
+        }
+
+        .spec-btn:focus-visible {
+            outline: 2px solid #28594C;
+            outline-offset: 3px;
+        }
+
+        .spec-btn img {
+            width: 24px;
+            height: 24px;
             flex: none;
             display: block;
-            }
-
-            .side-btn a .text-mobile {
-                display: none;
-            }
-
-            .side-btn a .text-desktop {
-                display: inline;
-            }
+        }
 
         /* ---- 4-6. 彈窗 ---- */
         .html-lock {
@@ -733,7 +712,7 @@
                 border: none;
             }
 
-            #contact-container>p:first-child {
+            .contact-head-text>p:first-child {
                 font-size: 32px;
             }
 
@@ -800,51 +779,16 @@
                 padding: 0 24px 24px;
             }
 
-            /* 側邊浮動按鈕：窄版直式按鈕（圖示在上、文字直排） */
-            .side-btn {
-                top: auto;
-                bottom: 18%;
-                gap: 8px;
-            }
-
-            .side-btn a {
+            /* 標題區塊：上下排列、置中 */
+            .contact-head {
                 flex-direction: column;
-                gap: 8px;
-                padding: 12px 0;
-                width: 36px;
-                justify-content: flex-start;
-                font-size: 13px;
-                letter-spacing: 0.08em;
-                border-radius: 8px 0 0 8px;
-            }
-
-            .side-btn a img {
-                width: 20px;
-                height: 20px;
-            }
-
-            .side-btn a:hover {
-                transform: none;
-            }
-
-
-            /* 直排：一字一行（避免 writing-mode 在 flex 中高度被壓縮） */
-            .side-btn a span {
-                display: block;
-                width: 1em;
-                white-space: normal;
-                word-break: break-all;
-                line-height: 1.2;
-                letter-spacing: 0;
+                gap: 20px;
                 text-align: center;
             }
 
-            .side-btn a .text-desktop {
-                display: none;
-            }
-
-            .side-btn a .text-mobile {
-                display: block;
+            .spec-btn {
+                padding: 12px 28px;
+                font-size: 16px;
             }
 
         }
@@ -893,8 +837,17 @@
 
     <section id="contact-section" class="w-full relative bg-[#F7F6F2] flex items-center justify-center">
         <div id="contact-container" class="text-center">
-            <p class="text-4xl font-bold text-[#173F35] mb-[10px]">購車諮詢</p>
-            <p class="text-sm text-[#65746E]">填寫您的聯繫資訊與感興趣車款，銷售顧問將於您方便的時間聯繫您。</p>
+            <div class="contact-head">
+                <div class="contact-head-text">
+                    <p class="text-4xl font-bold text-[#173F35] mb-[10px]">購車諮詢</p>
+                    <p class="text-sm text-[#65746E]">填寫您的聯繫資訊與感興趣車款，銷售顧問將於您方便的時間聯繫您。</p>
+                </div>
+                <a href="https://event.nissan.com.tw/Qashqai_spec" target="_blank" rel="noopener" id="btn-spec"
+                    class="spec-btn">
+                    <img src="./assets/img/icon/reserve_btn.svg" alt="" />
+                    <span>QASHQAI規格配備表</span>
+                </a>
+            </div>
             <hr class="my-6 border-[#DDE2DD]" />
             <form id="contact-form" method="post"
                 action="https://docs.google.com/forms/d/e/1FAIpQLSd_eg3Pp9bJfD46lDAycL2wkK8pYTpHKlAlI1NrYpHI7IybbQ/formResponse"
@@ -1037,14 +990,6 @@
         © NISSAN TAIWAN.
     </footer>
 
-
-    <div class="side-btn" id="side-btn">
-        <a href="https://event.nissan.com.tw/Qashqai_spec" target="_blank" id="btn-spec">
-            <img src="./assets/img/icon/reserve_btn.svg" alt="" />
-            <span class="text-desktop">規格配備表</span>
-            <span class="text-mobile">規配表</span>
-        </a>
-    </div>
 
     <script>
 
@@ -1230,32 +1175,6 @@
                         contactSection.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
-            }
-
-            // 側邊按鈕 (.side-btn)：網頁版 (>1199px) 滾動到 #contact-section 時顯示，其餘裝置直接顯示
-            const sideBtn = document.getElementById('side-btn');
-            const contactSection = document.getElementById('contact-section');
-
-            if (sideBtn && contactSection) {
-                const checkSideBtnVisibility = () => {
-                    const isDesktop = window.innerWidth > 1199;
-                    if (!isDesktop) {
-                        sideBtn.classList.add('show');
-                        return;
-                    }
-
-                    const rect = contactSection.getBoundingClientRect();
-                    // 當 contact-section 的頂部進入視窗（或使用者滾動到達）時顯示
-                    if (rect.top <= window.innerHeight * 0.85) {
-                        sideBtn.classList.add('show');
-                    } else {
-                        sideBtn.classList.remove('show');
-                    }
-                };
-
-                window.addEventListener('scroll', checkSideBtnVisibility, { passive: true });
-                window.addEventListener('resize', debounce(checkSideBtnVisibility, 100));
-                checkSideBtnVisibility();
             }
         });
 
